@@ -1,0 +1,308 @@
+﻿Propose Title 3: Romantic Compatibility Matchmaking Using Linear Regression: A Demographic Scoring and Ranking System
+
+
+   1. Introduction and CS Context
+The rapid growth of digital platforms has demanded efficient automated matchmaking across social networking and online gaming. In Computer Science, this is fundamentally an optimization problem because it asks how we can efficiently pair two data points (users) from a massive dataset to maximize the probability of a successful interaction. Without a structured algorithm, finding a compatible match becomes a “brute-force” problem that is computationally expensive and often inaccurate for the end users.
+
+
+This proposed project addresses this problem by applying a Predictive Analytics using a linear regression model. By treating users’ profiles as multidimensional vectors, where the user’s age, location, and interests serve as independent variables. We can mathematically model “compatibility.” This is highly relevant to CS because it demonstrates the implementation of Supervised Learning, data preprocessing, and the creation of a heuristic engine capable of processing thousands of profile combinations in real time.
+
+
+With the help of a linear system, this project moves beyond simple matchmaking to a realm of Statistical Modeling. Instead of just looking for similar interests, the program identifies how much weight each demographic factor carries in predicting successful connections. It will provide a scalable solution for software developers who need to build “Recommendation Engines” that learn from historical user data to improve the accuracy of social or competitive pairings.
+
+
+1A. Goal and Output
+
+
+The goal of this project is to design and implement a romantic matching framework that calculates a “Compatibility Score” between individuals by analyzing the statistical correlation between their demographic profiles and historical relationship rates.
+
+
+The system will generate a Numerical Romantic Compatibility Rating from 0% to 100% and a Ranked List of Top Potential Matches, providing a data-driven ranking system for suggesting high-probability pairing withing a dating application.
+
+
+   2. Mathematical Background
+
+
+   1. Vector Operations an User Representation
+
+
+Every user profile is treated as a vector . We utilize subtraction to calculate the difference vector  It measures the distance between two individuals across all demographic dimensions. This operation is a linear combination of profile vectors that represents the “clash” or “alignment” of two users, ensuring the variables span a large range (e.g., 18-60 years old) and do not overpower smaller scales (e.g., 0-1). We apply vector scaling via min-max normalization. This transforms every feature into unit-length context, so that the Euclidean norm of the difference is balanced across all traits.
+
+
+   2. Design Matrix and Linear Systems
+The relationship between hundreds of users pai and their success labels is organized by a Design Matrix . Every row represents an augmented difference vector, forming a system of linear equations . This matrix allows the program to process large-scale datasets simultaneously, transforming a mass of social data into a structured computational problem.
+
+
+   3. Least Square and the Normal Equation
+
+
+Since we have far more training pairs than features, the system is overdetermined and lacks a perfect solution. We solve the optimal weights using the Normal Equation , which provides the least squares solution by minimizing the squared Euclidean norm of the prediction errors. This ensures the model identifies the most accurate predictions of romantic success possible from historical data.
+
+
+   4. Eigenvalues and Eigenvectors – Feature Analysis
+By performing eigendecomposition on the Gram matrix , we can identify the principal components of compatibility. The eigenvectors represent the directions of the profile space where user data varies the most, while eigenvalues show the importance of those directions. This analysis helps determine which combination of demographic traits are most stable and significant “compatibility drivers” in the matchmaking process.
+
+
+   5. Inner Products and Similarity
+
+
+The final compatibility score is calculated using inner product . Geometrically, this measure how well a pair’s difference aligns with the learned success weights. When traits are orthogonal to the weight vector, they have no impact to the outcome. However, high alignments result to a higher score, providing a mathematical measure of similarity and a ranked list of “best-fit” partners.
+  
+
+
+   3. Mathematical Formulation
+3.1 Symbol and Variable Definition
+Symbol
+	Type
+	Definition 
+	n
+	Integer
+	Number of features per user profile (n = 7 in this project)
+	m
+	Integer
+	Total number of training pairs used to learn the weights
+	N
+	Integer
+	Total number of users in the candidate pool
+	u
+	Index
+	A single user identified by their position in the user pool
+	x_u
+	
+	Feature vector of user u. Each of the n components is one demographic or preference attribute of that user.
+	A
+	Index
+	The first user in a training pair. x_A denotes their feature vector.
+	B
+	Index
+	The second user in a training pair. x_B denotes their feature vector.
+	k
+	Index
+	An index identifying one specific training pair, where k = 1, 2, ..., m
+	d_k
+	
+	Difference vector for training pair k, defined as d_k = x_A - x_B. Each component d_k[i] is the signed difference between user A and user B on feature i.
+	d_aug
+	
+	Augmented difference vector: the difference vector d_k with a constant value of 1.0 appended as an extra component to absorb the bias term β_0. d_aug = [d_k[1], d_k[2], ..., d_k[n], 1.0]
+	X
+	
+	Design matrix. Each of the m rows is one augmented difference vector d_aug for a training pair. Shape is m rows by (n+1) columns.
+	y
+	
+	Label vector. Component y_k is the compatibility score (0.0 to 1.0) assigned to training pair k by the ground-truth model.
+	β
+	
+	Weight vector learned by the Normal Equation. Contains one weight per feature plus the bias term. β[i] controls how strongly feature difference i influences the compatibility score.
+	Β_0
+	Scalar
+	Bias term (intercept). The last component of β. Shifts the predicted score up or down independently of the feature differences.
+	        
+Table 1: Symbol and Variable Definition
+
+
+3.2 User Feature Vector
+
+
+Each user u is represented by a feature vector x_u ∈ ℝ^n. The vector has n = 7 components, one per demographic or preference attribute. The seven features are defined in Table 2.
+
+
+Index i
+	Feature Name
+	Scale
+	Description
+	1
+	Age
+	Continuous (18–60)
+	User's age in years
+	2
+	Activity level
+	1–10 integer
+	Lifestyle pace: 1 = very sedentary, 10 = very active
+	3
+	Interest overlap
+	0.0–1.0
+	Proportion of shared interests out of a fixed tag set
+	4
+	Location proximity
+	0.0–1.0
+	Normalized inverse distance: 1 = same city, 0 = far away
+	5
+	Communication style
+	1–10 integer
+	1 = strongly introverted, 10 = strongly extroverted
+	6
+	Relationship goal
+	1–5 integer
+	1 = casual only, 5 = long-term serious relationship
+	7
+	Education level
+	1–5 integer
+	Ordinal: 1 = high school, 3 = bachelor's, 5 = doctorate
+	
+
+Table 2: Feature Vector x_u definition. All Features are Normalized to [0,1] before use.
+
+
+For example, a user aged 25, with activity level 7, interest overlap 0.6, location proximity 0.8, communication style 5, relationship goal 4, and education level 3 would be represented as:
+
+
+x_u = [25, 7, 0.6, 0.8, 5, 4, 3]  (before normalization)
+
+
+
+
+3.3 Compatibility Score Formula
+Compatibility between two users A and B is not computed from their raw profiles directly. Instead, the system computes the difference vector d, which captures how similar or different the two users are on each feature:
+
+
+d = x_A - x_B   ∈ ℝ^n
+
+
+Here x_A is the feature vector of user A (the query user) and x_B is the feature vector of user B (a candidate). Each component d[i] = x_A[i] - x_B[i] is the signed difference on feature i. A positive d[i] means user A scores higher than user B on feature i; a negative d[i] means the opposite; a value near zero means they are similar on that feature.
+
+
+To incorporate the bias term β_0 without treating it separately, a constant 1.0 is appended to d, producing the augmented difference vector d_aug:
+
+
+d_aug = [x_A[1]-x_B[1],  x_A[2]-x_B[2],  ...,  x_A[n]-x_B[n],  1.0]  ∈ ℝ^{n+1}
+        
+The compatibility score between users A and B is then the inner product of d_aug with the learned weight vector β ∈ ℝ^{n+1}:
+
+
+score(A, B) = d_augᵀ β = ∑_{i=1}^{n} (x_A[i] - x_B[i]) · β[i]  +  β_0
+Each weight β[i] controls how much feature difference i matters. A large negative β[i] means smaller differences on feature i increase the score (users should be similar on that feature). A large positive β[i] means user A scoring higher than user B on feature i increases compatibility. The final score is clipped to [0, 1] to remain interpretable as a compatibility probability.
+
+
+
+
+3.4 Design Matrix and Training Setup
+Given m training pairs — each consisting of two users Aₖ and Bₖ with a known compatibility label y_k — the full training dataset is assembled into a design matrix X and a label vector y:
+
+
+X ∈ ℝ^{m×(n+1)},  row k = d_aug_k = [x_Aₖ - x_Bₖ ; 1.0]
+y ∈ ℝ^m,          component k = y_k ∈ [0, 1]
+
+
+The matchmaking problem is then framed as a linear system: find β ∈ ℝ^{n+1} such that Xβ ≈ y. Because m > n+1 (more training pairs than weights), this system is overdetermined — no exact solution exists — so we seek the least-squares solution that minimizes the total squared prediction error.
+
+
+
+
+3.5 Normal Equation Derivation
+The least-squares objective function to be minimized over all possible β is:
+
+
+J(β) = ||Xβ - y||² = (Xβ - y)ᵀ(Xβ - y)
+
+
+Here ||Xβ - y||² is the squared Euclidean norm of the residual vector e = y - Xβ, which equals the sum of squared prediction errors across all m training pairs. Differentiating J with respect to β and setting the gradient to zero:
+
+
+∂J / ∂β = 2 Xᵀ (Xβ - y) = 0
+Xᵀ X β = Xᵀ y
+
+
+This is the Normal Equation. The matrix XᵀX ∈ ℝ^{(n+1)×(n+1)} is called the Gram matrix C. When C is invertible (all eigenvalues strictly positive), the unique closed-form solution is:
+
+
+β* = (XᵀX)^{-1} Xᵀy
+
+
+This solution requires no iterative optimization. It is computed in one step using numpy.linalg.solve(X.T @ X, X.T @ y), which solves the equivalent linear system Cβ = Xᵀy without explicitly forming the inverse, improving numerical stability.
+
+
+3.6 Threshold-Based Match Selection
+After computing scores for all N-1 candidates against the query user, the system filters and ranks the results. Let q denote the query user's feature vector. For each candidate c in the pool, the score is:
+
+
+score(q, c) = [x_q - x_c ; 1.0]ᵀ β
+
+
+The system then selects the top 5 candidates whose scores meet or exceed the threshold τ:
+
+
+Matches = top_5 { c : score(q, c) ≥ τ,  c ∈ candidate pool }
+
+
+If fewer than five candidates satisfy the threshold condition, the system returns only those that qualify. The parameter τ defaults to 0.60, representing a minimum 60% compatibility requirement.
+
+
+   4. Implementation Plan
+4.1 Date Representation
+User profiles are stored as rows in a NumPy array of shape (N, n) where N is the total number of users and n = 7 is the number of features. Training pairs are assembled into a design matrix X of shape (m, n+1) where each row is the augmented difference vector d_aug = [x_A - x_B ; 1]. Compatibility labels are stored in a 1D NumPy array y of length m. All features are normalized to [0, 1] before constructing difference vectors to ensure that no single feature dominates due to scale differences.
+4.2 Algorithmic Steps
+                The program executes the following steps in order:
+
+
+            1. Generate N = 300 synthetic user profiles. For each user, sample each of the seven features from its defined distribution (age from Normal(μ=28, σ=6) clipped to [18, 60]; all other features from Uniform distributions over their defined ranges). Store all profiles as a matrix of shape (N, 7).
+
+
+            2. Normalize all features to [0, 1] using min-max scaling. Compute the minimum and maximum of each feature column across all N users, then apply x_norm[i] = (x[i] - min[i]) / (max[i] - min[i]) to every entry.
+
+
+            3. Build the training dataset. Randomly select m = 500 pairs of users (A, B) without replacement. For each pair, compute the augmented difference vector d_aug = [x_A - x_B ; 1.0] ∈ ℝ^8 and the synthetic label y_k = clip(d_aug · β_true + ε, 0, 1) where ε ~ N(0, 0.05). Store all d_aug rows in design matrix X of shape (500, 8) and all y_k values in vector y of length 500.
+
+
+            4. Split the dataset. Assign the first 400 pairs to the training set (X_train, y_train) and the remaining 100 pairs to the test set (X_test, y_test).
+
+
+            5. Solve the Normal Equation on the training set. Compute the Gram matrix C = X_trainᵀ X_train and the right-hand side b = X_trainᵀ y_train. Solve the linear system Cβ = b using numpy.linalg.solve to obtain the learned weight vector β ∈ ℝ^8.
+
+
+            6. Analyze the Gram matrix. Compute the eigenvalues of C using scipy.linalg.eig. Confirm all eigenvalues are strictly positive, verifying that β is unique and X_train is full column rank.
+
+
+            7. Evaluate on the test set. Compute predicted scores y_hat = X_test @ β. Calculate RMSE = sqrt(mean((y_test - y_hat)²)) and R² = 1 - SS_res/SS_tot to measure model accuracy on unseen pairs.
+
+
+            8. Score candidates for a query user. Given a query user at index q, compute d_aug = [x_q - x_c ; 1.0] for every candidate c in the pool (excluding q). Compute score = clip(d_aug · β, 0, 1) for each candidate. Collect all candidates with score ≥ τ = 0.60.
+
+
+            9. Return top 5 matches. Sort the qualifying candidates by score in descending order and return the top five. If fewer than five candidates exceed τ, return only those that qualify.
+
+
+            10. Visualize results. Plot a bar chart of β values by feature name (Figure 1) and a scatter plot of predicted versus true compatibility scores on the test set (Figure 2).
+
+
+4.3 Expected Input / Output Format
+
+
+Input: The program generates all data internally. Optionally, the user may provide a query user profile as a vector of 7 values (one per feature) and a threshold τ at runtime.
+Output: The program prints the learned weight vector β with feature labels, RMSE and R² on the test set, and a ranked match list for the query user. It renders two matplotlib figures: Figure 1 shows a bar chart of β values by feature name, and Figure 2 shows a scatter plot of predicted versus true compatibility scores on the test set.
+
+
+4.5 Testing Plan
+        
+Four tests verify mathematical correctness:
+
+
+* Recovery test: The learned β should closely approximate the ground-truth β_true used to generate the synthetic labels. The norm ||β - β_true|| should decrease as m (training set size) increases, demonstrating consistency of the estimator.
+* Residual test: The residual vector e = y - Xβ should be orthogonal to all columns of X, i.e., Xᵀe ≈ 0 within numerical tolerance. This is the geometric condition for least-squares optimality.
+* Invertibility test: All eigenvalues of XᵀX must be strictly positive. If any eigenvalue is near zero, it indicates a near-collinear feature pair, and a warning is printed.
+* Threshold test: For a query user matched against a pool of 100 candidates, the system should return between 0 and 5 results, with all returned scores ≥ τ, and all excluded candidates having scores < τ.
+
+
+   5. References
+
+
+[1] Strang, G. (2016). Introduction to Linear Algebra (5th ed.). Wellesley-Cambridge Press.
+[2] Klein, P. N. (2013). Coding the Matrix: Linear Algebra Through Computer Science Applications. Newtonian Press.
+[3] Bishop, C. M. (2006). Pattern Recognition and Machine Learning. Springer. Chapter 3: Linear Models for Regression.
+[4] James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). An Introduction to Statistical Learning (2nd ed.). Springer. https://www.statlearning.com
+[5] Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of Statistical Learning (2nd ed.). Springer. https://web.stanford.edu/~hastie/ElemStatLearn/
+[6] NumPy Documentation. (2024). numpy.linalg.solve. https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html
+[7] NumPy Documentation. (2024). numpy.linalg.eig. https://numpy.org/doc/stable/reference/generated/numpy.linalg.eig.html
+[8] Scikit-learn Documentation. (2024). Linear Regression. https://scikit-learn.org/stable/modules/linear_model.html
+[9] Wikipedia. (2025). Ordinary Least Squares. https://en.wikipedia.org/wiki/Ordinary_least_squares
+[10] Wikipedia. (2025). Normal Equation. https://en.wikipedia.org/wiki/Ordinary_least_squares#Matrix/vector_formulation
+
+
+[11] Tian, L., & Lai, L. (2019). Matchmaking System Design Using Machine Learning. Proceedings of the International Conference on Data Science. https://doi.org/10.1109/ICDS.2019
+[12] Hitsch, G. J., Hortacsu, A., & Ariely, D. (2010). Matching and Sorting in Online Dating. American Economic Review, 100(1), 130–163. https://doi.org/10.1257/aer.100.1.130
+[13] Tyson, G., Perta, V. C., Haddadi, H., & Seto, M. C. (2016). A First Look at User Activity on Tinder. Proceedings of the 2016 IEEE/ACM International Conference on Advances in Social Networks Analysis and Mining. https://arxiv.org/abs/1607.01952
+[14] Zheng, X., & Zhang, X. (2021). A Review of Recommender Systems and Their Applications in Dating Platforms. Journal of Intelligent Information Systems, 57, 1–25. https://doi.org/10.1007/s10844-021-00643-6
+[15] Harvard University. Stat 110: Probability – Notes on Linear Algebra and Regression. https://projects.iq.harvard.edu/stat110
+[16] Colgate University. (n.d.). Chapter: Least Squares and the Normal Equation. https://math.colgate.edu/math312/Handouts/
+[17] MIT OpenCourseWare. (2011). 18.06 Linear Algebra – Lecture Notes on Least Squares. https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+[18] Matplotlib Documentation. (2024). pyplot.bar and pyplot.scatter. https://matplotlib.org/stable/api/pyplot_summary.html
